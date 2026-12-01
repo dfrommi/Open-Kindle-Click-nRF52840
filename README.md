@@ -18,7 +18,7 @@ A XIAO nRF52840, and four push buttons, each between a pin and GND:
 - Hold both face buttons for 10 s to forget the Kindle and go back to pairing mode.
 - A LiPo cell on the BAT pads is optional. The Kindle shows its level; on USB the remote reports 100%. On battery, the remote stops advertising after 5 minutes without its Kindle; any button wakes it.
 
-LED: fast blue blinks in pairing mode, a short blue blink every 2 s while waiting for its Kindle, off when connected, and a short green flash on each key sent (red when the battery is under 20%).
+LED: fast blue blinks only in pairing mode. It is off while waiting for a Kindle, when connected, and during key presses; low battery does not add a light.
 
 Build and flash
 ---------------

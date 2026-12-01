@@ -79,7 +79,7 @@ static const uint16_t ADV_FAST_INTERVAL  = 32;     // 20 ms
 static const uint16_t ADV_SLOW_INTERVAL  = 244;    // 152.5 ms
 static const uint32_t BATTERY_PERIOD_MS  = 60000;
 static const uint32_t BATTERY_RENOTIFY_MS = 15UL * 60 * 1000;
-static const uint8_t  BATTERY_LOW_PCT    = 20;     // Kindle UI: "red if battery is under 20%"
+
 static const uint32_t DORMANT_AFTER_MS   = 5UL * 60 * 1000;  // bonded, on battery
 
 // ---- HID -------------------------------------------------------------------
@@ -190,7 +190,6 @@ static uint32_t g_pending_at = 0;
 static bool     g_usb_replayed = false;        // USB "detected" replayed at boot
 static bool     g_bonds_cached = false;
 static uint32_t g_forget_until = 0;            // re-clear bond files rewritten late
-static uint32_t g_flash_at = 0;                // last key feedback flash
 
 static Button    g_btn[BTN_COUNT];
 static ChordPair g_face = { BTN_NEXT,   BTN_PREV,     KEY_NEXT,   KEY_PREV,     0,             true,  CH_IDLE, BTN_NEXT,   0 };
@@ -351,7 +350,6 @@ static void keyDown(KeyId k) {
   g_release_wanted[k] = false;
   g_dirty = true;
   flushReports();
-  g_flash_at = millis();
   logmsg("[key] %s down\n", KEYS[k].name);
 }
 
@@ -706,18 +704,11 @@ static void pollButtons() {
 
 // ---- LED -------------------------------------------------------------------
 static void updateLed() {
-  uint32_t now = millis();
-  bool low = g_battery < BATTERY_LOW_PCT;
-  if (now - g_flash_at < 40) { setLed(low, !low, false); return; }  // key feedback, red when low
-  if (g_dormant)           { setLed(false, false, false); return; }
-
-  if (connected()) {
-    setLed(low && now % 5000 < 30, false, false);
-  } else if (!g_bonds_cached) {
-    setLed(false, false, now % 500 < 100);     // pairing mode: fast blue
-  } else {
-    setLed(low && now % 2000 < 30, false, now % 2000 < 30);  // reconnecting: blue blip
+  if (g_dormant || connected() || g_bonds_cached) {
+    setLed(false, false, false);
+    return;
   }
+  setLed(false, false, millis() % 500 < 100);  // pairing mode: fast blue
 }
 
 // ---- Serial console --------------------------------------------------------
